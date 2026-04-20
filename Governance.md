@@ -61,7 +61,7 @@ Every governance decision is logged publicly with rationale. No behind-closed-do
 | No central server | Holochain: data distributed across all peers |
 | Credentialed membranes | Only institutionally verified validators participate in DNA 3 |
 | Immutable records | Harmony Records, badges, and governance decisions reject all updates/deletes in `validate()` |
-| Creator-key gating | Only the deployed `harmony_record_creator_key` may write permanent records |
+| Participatory finalisation | Only validators who took part in a round may write the HarmonyRecord — no fixed creator key |
 | Structural network separation | DNA boundaries make it physically impossible for private data to leak |
 | Blind commit-reveal | Neither researcher nor validators can game the comparison |
 | Conflict-of-interest detection | `StudyClaim` validation rejects same-institution claims |
@@ -85,7 +85,7 @@ GovernanceDecision {
 These are:
 - **Immutable** — cannot be updated or deleted
 - **Public** — readable by anyone via HTTP Gateway
-- **Attributed** — only `harmony_record_creator_key` may write, providing an auditable chain of authorship
+- **Attributed** — only participating validators may write, providing an auditable chain of authorship
 
 ---
 
@@ -98,6 +98,8 @@ These are:
 | `Senior` | High agreement rate, extensive experience in discipline |
 
 Tiers affect validator selection weighting and study claim capacity. Reputation is updated by the system coordinator key (DNA 4 property), not self-reported.
+
+> **Phase 0 caveat:** In Phase 0, the reputation write is a **no-op in production** — `_update_reputation_internal` is gated behind `system_coordinator_key.is_empty()` and is intentionally inactive until Phase 1 wires in a trusted caller. Every validator is therefore `Provisional` in production regardless of completed rounds. Tier-based selection weighting and capacity rules take effect in Phase 1.
 
 ---
 

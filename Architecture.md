@@ -103,6 +103,7 @@ pub fn post_commit(committed_actions: Vec<SignedActionHashed>) {
 | `authorized_joining_certificate_issuer` | `String` (base58 Ed25519 key) | Who may issue joining credentials |
 | `discipline` | `String` | Computational domain this network covers |
 | `minimum_validators` | `u32` | Threshold to open reveal phase |
+| `min_claim_timeout_secs` | `u64` | Minimum seconds before an abandoned claim can be reclaimed |
 
 ### Two-Stage Membrane Proof
 
@@ -162,7 +163,11 @@ Not just policy — enforced in Rust `validate()` callbacks:
 - Deletes to `HarmonyRecord` → `Invalid("Harmony Records cannot be deleted")`
 - Same for `ReproducibilityBadge` and `GovernanceDecision`
 
-Only `harmony_record_creator_key` (baked into DNA properties at deployment) may write these entries.
+**HarmonyRecord creation is participatory** — any validator who appears in `participating_validators` for the round may author the record. The integrity zome enforces `action.author ∈ participating_validators`; there is no fixed creator key. This removes a single point of failure from round finalisation.
+
+Only `system_coordinator_key` (baked into DNA properties) may write `ValidatorReputation` entries. `HarmonyRecord`, `ReproducibilityBadge`, and `GovernanceDecision` are participatory-authored but fully immutable once written.
+
+> **Phase 0 note:** Badge tiers reflect participant count and agreement level only — validator experience tracking is not yet operational. See the Phase 0 caveat below.
 
 ### Force Finalize
 
@@ -173,6 +178,18 @@ If a validation round stalls (validator dropout), `force_finalize_round(request_
 - Callable by any participant
 
 Produces a normal `HarmonyRecord`; reduced-quorum is identifiable by the validator count.
+
+---
+
+## Phase 0 Known Limitations
+
+These are deliberate Phase 0 boundaries, not bugs.
+
+| Limitation | Detail |
+|---|---|
+| Validator experience not tracked | `_update_reputation_internal` is a no-op in production — reputation writes fail the `system_coordinator_key` guard. Every validator stays `CertificationTier::Provisional`. Badge tiers reflect participant count and agreement level only. Phase 1 wires in a trusted reputation caller. |
+| Device key continuity unresolved | Reputation and profile are keyed by device `AgentPubKey`. A validator who rotates their key (new device, compromise) starts with a clean record. `person_key: Option<AgentPubKey>` exists in both structs for a future stable identity; it is `None` for all current records. |
+| Validator assignment is a stub | `select_validators()` returns empty. Validators self-assign by claiming studies. Conflict-of-interest detection, institutional balance, and randomisation are Phase 1 work. |
 
 ---
 

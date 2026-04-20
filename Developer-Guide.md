@@ -227,6 +227,17 @@ Serde encoding for shared types — important for JS test interop:
 
 ---
 
+## Production Deployment
+
+For institutional operators deploying ValiChord to a live network, see **[`docs/DEPLOYMENT_CHECKLIST.md`](https://github.com/topeuph-ai/ValiChord/blob/main/docs/DEPLOYMENT_CHECKLIST.md)** — a consolidated reference for all seven DNA properties, dev/test bypass values, production requirements, and misconfiguration failure modes.
+
+Key properties to set correctly before going live:
+- `authorized_joining_certificate_issuer` (DNA 3) — empty string lets anyone join
+- `minimum_validators` (DNA 3) — `0` lets a researcher bypass the multi-party protocol
+- `min_claim_timeout_secs` (DNA 3) — `0` enables claim-cycling attacks
+
+---
+
 ## Pending Upgrade: Holochain 0.6.1 + tryorama 0.19.1
 
 When Holochain 0.6.1 becomes available:

@@ -16,7 +16,7 @@ HarmonyRecord {
     participating_validators: Vec<AgentPubKey>,   // who validated
     validation_duration_secs: u64,                // collective time invested
     discipline:               Discipline,         // scientific domain
-    created_at_secs:          u64,
+    // Note: no created_at_secs — Holochain Action timestamps are authoritative
 }
 ```
 
@@ -57,7 +57,7 @@ The name reflects the design philosophy: some studies will produce genuinely div
 
 1. **Rust `validate()` callbacks** — any update or delete returns `Invalid("Harmony Records are immutable")`. This runs on every peer that validates the DHT operation, not just a central server.
 
-2. **Creator-key gating** — only the agent whose key matches `harmony_record_creator_key` (baked into DNA 4's properties at deployment) may author these entries. Changing this key requires deploying a new DNA (new DNA hash = new network).
+2. **Participatory authorship** — only a validator who appears in `participating_validators` for the round may author the record. Enforced by `validate()` on every peer: `action.author ∈ record.participating_validators`. There is no fixed creator key; an outsider cannot forge a record and win the first-write idempotency race.
 
 3. **Distributed storage** — the record exists on every peer simultaneously. There is no server to compromise.
 
@@ -72,7 +72,9 @@ Badges are issued automatically by `check_and_create_harmony_record()` when thre
 | 🥇 **Gold Reproducible** | ≥ 7 validators | `ExactMatch` or `WithinTolerance` |
 | 🥈 **Silver Reproducible** | ≥ 5 validators | `ExactMatch` or `WithinTolerance` |
 | 🥉 **Bronze Reproducible** | ≥ 3 validators | `ExactMatch` or `WithinTolerance` |
-| ❌ **Failed Reproduction** | Any count | Majority `Divergent` or `NotReproduced` |
+| ❌ **Failed Reproduction** | ≥ 3 validators | Majority `Divergent` or `NotReproduced` |
+
+> **Phase 0 caveat — badges reflect participation, not track record.** In Phase 0, validator reputation writes are inactive in production — every validator's certification tier stays `Provisional` regardless of how many rounds they have completed. A Gold badge currently means seven validators independently agreed; it does not yet mean seven validators with a verified track record agreed. This is the intended Phase 0/Phase 1 boundary. Phase 1 will activate reputation tracking, at which point badge tiers will also reflect validator experience.
 
 ```rust
 ReproducibilityBadge {
@@ -129,11 +131,13 @@ ValidatorReputation {
     validator:          AgentPubKey,
     discipline:         Discipline,
     total_validations:  u32,
-    agreement_rate:     f64,       // fraction of times they agreed with consensus
-    avg_time_secs:      u64,       // average time invested
-    tier:               ValidatorTier, // Provisional | Certified | Senior
-    last_updated_secs:  u64,
+    agreement_rate:     f64,              // fraction of times they agreed with consensus
+    avg_time_secs:      u64,              // average time invested
+    tier:               CertificationTier, // Provisional | Certified | Senior
+    person_key:         Option<AgentPubKey>, // Phase 1: stable identity across device rotations
 }
 ```
 
 Reputation is **updatable** (not immutable) but only by the `system_coordinator_key` (DNA property). This is the one mutable record in DNA 4 — necessary to track ongoing validator performance over time.
+
+> **Phase 0:** Reputation writes are inactive in production — `_update_reputation_internal` is a no-op until Phase 1 wires in a trusted `system_coordinator_key` caller. All validators are `Provisional` in production.
