@@ -10,7 +10,7 @@
 
 | Capability | Description |
 |---|---|
-| **Static analysis scan** | Detects 80+ reproducibility failure modes in a ZIP deposit — no code execution, no data transmission |
+| **Static analysis scan** | Detects 100+ reproducibility failure modes in a ZIP deposit — no code execution, no data transmission |
 | **AI-assisted auto-generation** | Drafts missing components: README, licence, requirements files, quickstart scripts |
 | **Environment fingerprinting** | Captures compute environment for validator matching |
 
@@ -25,8 +25,7 @@ Upload your deposit ZIP at the web UI. The backend processes it and returns an o
 ### Command line
 
 ```bash
-cd autogenerate
-python valichord.py /path/to/your/deposit.zip
+python valichord_at_home/valichord.py /path/to/your/deposit.zip
 ```
 
 ### Output structure
@@ -48,7 +47,7 @@ valichord_output_<reponame>.zip
 
 ## Failure Mode Detectors
 
-The tool runs 80+ detectors across these categories:
+The tool runs 100+ detectors across these categories:
 
 ### Critical path
 
@@ -158,10 +157,10 @@ The tool has two entry points that must be kept in sync:
 
 | Entry point | File | Used by |
 |---|---|---|
-| CLI | `autogenerate/valichord.py` | Command-line runs |
-| Web | `backend/app.py` | Live web UI |
+| CLI | `valichord_at_home/valichord.py` | Command-line runs |
+| Web | `backend/app.py` | Live web UI (Render deployment) |
 
-Both build their own `all_files` list independently. Shared logic (detectors, generators) lives in `autogenerate/detectors/` and `autogenerate/generators/` and is imported by both.
+Both build their own `all_files` list independently. Shared logic (detectors, generators) lives in `valichord_at_home/detectors/` and `valichord_at_home/generators/` and is imported by both. Any file-discovery-level filter must be applied to both entry points; detector and generator changes apply automatically.
 
 ---
 

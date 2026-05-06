@@ -91,11 +91,12 @@ These are:
 
 ## Validator Tiers
 
-| Tier | Meaning |
-|---|---|
-| `Provisional` | New validator, limited track record |
-| `Certified` | Established track record of quality, timely validations |
-| `Senior` | High agreement rate, extensive experience in discipline |
+| Tier | Threshold | Meaning |
+|---|---|---|
+| `Provisional` | (default) | New validator, no verified track record |
+| `Standard` | ≥ 5 completed rounds | Established participation |
+| `Advanced` | ≥ 20 rounds + agreement rate ≥ 60% | Consistent, disciplined validation |
+| `Certified` | ≥ 50 rounds + agreement rate ≥ 80% | Highest trust tier |
 
 Tiers affect validator selection weighting and study claim capacity. Reputation is updated by the system coordinator key (DNA 4 property), not self-reported.
 
@@ -105,7 +106,7 @@ Tiers affect validator selection weighting and study claim capacity. Reputation 
 
 ## Phase 0: Empirical Grounding
 
-The governance framework is currently informed by theory and design reasoning. **Phase 0 (currently seeking UKRI Metascience funding)** will empirically ground it:
+The governance framework is currently informed by theory and design reasoning. **Phase 0** will empirically ground it:
 
 - Quantify the true cost and time of computational validation across disciplines
 - Identify validator dropout rates and causes

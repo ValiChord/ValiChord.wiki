@@ -133,7 +133,7 @@ ValidatorReputation {
     total_validations:  u32,
     agreement_rate:     f64,              // fraction of times they agreed with consensus
     avg_time_secs:      u64,              // average time invested
-    tier:               CertificationTier, // Provisional | Certified | Senior
+    tier:               CertificationTier, // Provisional | Standard | Advanced | Certified
     person_key:         Option<AgentPubKey>, // Phase 1: stable identity across device rotations
 }
 ```

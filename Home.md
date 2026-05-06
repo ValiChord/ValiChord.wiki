@@ -14,8 +14,9 @@ ValiChord is an open-source system where independent validators cryptographicall
 - **A cryptographic anti-gaming protocol** — neither validator nor researcher can move the goalposts
 - **A permanent public record** — Harmony Records live on a public DHT, readable via HTTP
 - **A researcher self-service tool** — ValiChord at Home checks your deposit before submission
+- **An AI evaluation attestation library** — `valichord_attestation` brings the same commit-hash-reveal principle to AI benchmark claims
 
-The infrastructure is **fully built and tested**: four Holochain DNAs, 89 passing integration tests, complete blind commit-reveal protocol, and a governance framework designed to resist institutional capture.
+The infrastructure is **fully built and tested**: four Holochain DNAs, 166 passing integration tests across two suites, complete blind commit-reveal protocol, a browser UI wired to a live conductor, and a governance framework designed to resist institutional capture.
 
 ---
 
@@ -37,13 +38,16 @@ The infrastructure is **fully built and tested**: four Holochain DNAs, 89 passin
 
 | Component | Status |
 |---|---|
-| Four Holochain DNAs | ✅ Built |
-| Integration tests | ✅ 89 passing, 1 skipped (RAM-limited) |
+| Four Holochain DNAs | ✅ Built and integration-tested |
+| Integration tests | ✅ 166 passing (97 Tryorama + 69 Rust sweettest), 1 skipped (RAM-limited) |
 | Blind commit-reveal protocol | ✅ Fully symmetric (researcher + validators) |
 | Governance DNA | ✅ Force-finalize, reputation, immutable records |
-| ValiChord at Home (static analysis) | ✅ 80+ failure mode detectors |
-| Web backend | ✅ Flask REST API |
-| Phase 0 funding (UKRI Metascience) | 🟡 Application in progress (April 2026) |
+| Browser UI (Svelte 5 + TypeScript) | ✅ End-to-end tested against live conductor — three role dashboards |
+| Decentralised demo | ✅ 5 isolated Docker conductors communicating only via DHT |
+| ValiChord at Home (static analysis) | ✅ 100+ failure mode detectors, live on Render |
+| Web backend (Flask REST API) | ✅ API keys, webhooks, OpenAPI 3.0 spec |
+| `valichord_attestation` Python library | ✅ Canonical attestation format for AI evals — 142 tests, 100% coverage |
+| Phase 0 (empirical grounding) | 🟡 Seeking engagement — may be superseded by direct project partnerships |
 
 ---
 
